@@ -1,6 +1,13 @@
-RIFTBOUND ARENA ALPHA 1.6 — private local build
+RIFTBOUND ARENA ALPHA 1.7 — private local build
 
 QUICK START
+For deployment, copy index.html and assets/ together to the publishing directory.
+All scripts and styles are embedded. Edit template.html and source files, then
+run node build.js to regenerate index.html. Node is only needed for rebuilding.
+Settings > Draft > Double-tap to confirm picks defaults to off. Tap the same
+card or sideboard button twice when enabled. Escape cancels a pending pick.
+The top-right fullscreen button requires browser fullscreen support.
+
 Extract the ZIP into one folder and open index.html in Chrome or Edge.
 Keep every file in its extracted folder. No installation required.
 Card artwork uses gallery image URLs and needs internet access.

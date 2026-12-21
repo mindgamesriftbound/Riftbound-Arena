@@ -1,0 +1,11 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert'),html=fs.readFileSync(__dirname+'/../index.html','utf8');
+function element(){return {style:{setProperty(){}},classList:{toggle(){},remove(){},add(){}},dataset:{},children:[],append(x){this.children.push(x)},add(){},addEventListener(){},setAttribute(){},removeAttribute(){},replaceChildren(){},getContext:()=>({save(){},restore(){},translate(){},scale(){},setTransform(){},createRadialGradient:()=>({addColorStop(){}}),fillRect(){}}),play:()=>Promise.resolve(),pause(){},contains(){return false}}}
+let ids=Object.fromEntries([...html.matchAll(/ id="([^"]+)"/g)].map(m=>[m[1],element()]));let ctx=vm.createContext({console,document:{getElementById:id=>ids[id],querySelector:element,addEventListener(){},createElement:element,body:element(),documentElement:element()},localStorage:{getItem:()=>null,setItem(){}},matchMedia:()=>({matches:false}),addEventListener(){},requestAnimationFrame(){},cancelAnimationFrame(){},Option:function(){},MutationObserver:function(){this.observe=()=>{}},scrollTo(){},devicePixelRatio:1,innerWidth:1200,innerHeight:800,Image:function(){},setTimeout,clearTimeout});ctx.window=ctx;
+for(let m of html.matchAll(/<script>(.*?)<\/script>/gs))vm.runInContext(m[1],ctx);
+assert(ids.startup.hidden);ids.start.onclick();assert(!ids['mode-standard'].hidden);ids['mode-back'].onclick();ids['settings-open'].onclick();assert(!ids.settings.hidden);ids['settings-back'].onclick();ids.gallery.onclick();assert(!ids.library.hidden);
+vm.runInContext('run={canPick:()=>true};let picked=0;selectDraftCard=()=>picked++',ctx);
+const el=element(),alt=element();
+ctx.chooseCard({},el);assert.equal(vm.runInContext('picked',ctx),1);
+ids['two-taps'].checked=true;ctx.chooseCard({},el);ctx.chooseCard({},alt);assert.equal(vm.runInContext('picked',ctx),1);ctx.chooseCard({},alt);assert.equal(vm.runInContext('picked',ctx),2);
+ctx.document.documentElement.requestFullscreen=()=>ctx.document.fullscreenElement=true;ctx.document.exitFullscreen=()=>ctx.document.fullscreenElement=false;
+(async()=>{await ids['fullscreen-toggle'].onclick();assert(ctx.document.fullscreenElement);await ids['fullscreen-toggle'].onclick();assert(!ctx.document.fullscreenElement);console.log('Mock fresh startup, menu navigation, one/two taps, fullscreen passed')})();
