@@ -1,0 +1,3 @@
+// Only resolve art for existing approved Legend names; do not add cards to the draft pool.
+let legendFeed;
+window.legendArt=async name=>{try{legendFeed ||= fetch('https://content.publishing.riotgames.com/publishing-content/v2.0/public/channel/riftbound_website/list/riftbound_gallery_cards?locale=en_US&from=0&limit=2000').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(j=>j.data);const rows=await legendFeed;const norm=s=>String(s||'').replace(/[’]/g,"'").trim().toLowerCase();const match=rows.filter(c=>norm(c.name)===norm(name)&&c.cardType?.type?.some(t=>t.id==='legend')&&/^\w+-\d+-\d+$/.test(c.id));return match[0]?.cardImage?.url||null}catch(e){console.warn('Legend art feed unavailable',e);return null}};

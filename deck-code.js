@@ -1,0 +1,13 @@
+(function(root){
+'use strict';
+const SETS=['ogn','ogs','arc','sfd','unl','ven','rad','lgc'], ALPHABET='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+function varint(out,n){if(!Number.isSafeInteger(n)||n<0)throw Error('Invalid deck code number');while(n>=128){out.push(n%128+128);n=Math.floor(n/128)}out.push(n)}
+function cardRef(c){const set=SETS.indexOf(String(c.set||c.id.split('-')[0]).toLowerCase()),number=Number(c.number??c.id.split('-')[1]);if(set<0||!Number.isInteger(number)||number<0)throw Error('Unsupported collector number: '+c.name);return {set,variant:0,number}}
+function countCards(cards){const counts=new Map();for(const c of cards){const r=cardRef(c),key=[r.set,r.variant,r.number].join(':');const old=counts.get(key);if(old)old.count++;else counts.set(key,{...r,count:1})}return [...counts.values()]}
+function groups(out,items){const by=new Map();for(const r of items){const key=r.set+':'+r.variant;if(!by.has(key))by.set(key,[]);by.get(key).push(r)}const sorted=[...by.values()].sort((a,b)=>a[0].set-b[0].set||a[0].variant-b[0].variant);varint(out,sorted.length);for(const g of sorted){varint(out,g.length);varint(out,g[0].set);varint(out,g[0].variant);for(const r of g.sort((a,b)=>a.number-b.number))varint(out,r.number)}}
+function section(out,items,max,sparse){if(sparse){const counts=[...new Set(items.map(x=>x.count))].sort((a,b)=>b-a);varint(out,counts.length);for(const n of counts){varint(out,n);groups(out,items.filter(x=>x.count===n))}}else for(let n=max;n>=1;n--)groups(out,items.filter(x=>x.count===n))}
+function base32(bytes){let bits=0,acc=0,result='';for(const byte of bytes){acc=(acc<<8)|byte;bits+=8;while(bits>=5){bits-=5;result+=ALPHABET[(acc>>bits)&31]}acc&=(1<<bits)-1}if(bits)result+=ALPHABET[(acc<<(5-bits))&31];return result}
+function encode(main,side,champion){const m=countCards(main),s=countCards(side),sparse=m.some(r=>r.count>12)||s.some(r=>r.count>3),out=[sparse?0x15:0x13];if(sparse)out.push(0);section(out,m,12,sparse);section(out,s,3,sparse);varint(out,champion?1:0);if(champion){const r=cardRef(champion);varint(out,r.set);varint(out,r.variant);varint(out,r.number)}return base32(out)}
+function encodeRun(run,catalog){if(!run.complete||!run.runes)throw Error('Complete draft and runes first');const champion=run.candidates.find(c=>c.id===run.chosen),main=[run.legend,...run.deck,...run.battlefields];run.legend.domains.forEach((d,i)=>{const rune=catalog.find(c=>c.type==='Rune'&&c.cardTypeLabels?.includes('Basic')&&c.name===d+' Rune');if(!rune&&run.runes[i])throw Error('Missing basic rune: '+d);for(let n=0;n<run.runes[i];n++)main.push(rune)});return encode(main,run.sideboard,champion)}
+const api={encode,encodeRun};if(typeof module!=='undefined')module.exports=api;else root.ArenaDeckCode=api;
+})(globalThis);
