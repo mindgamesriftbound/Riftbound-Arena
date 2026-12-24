@@ -208,11 +208,12 @@ function luckTarget(rng,luck=5){
   return rng()<.95?8.5+Math.floor(rng()*4)/2:5+Math.floor(rng()*6)/2;
 }
 class Draft{
-  constructor(cards,legends,rng=Math.random,mode='wild',luck=5){
+  constructor(cards,legends,rng=Math.random,mode='wild',luck=5,copyLimit=false){
     if(!MODES[mode])throw Error('Unknown game mode');
-    this.skipped=[];this.retiredFields=[];this.luck=Number.isInteger(luck)&&luck>=0&&luck<=10?luck:5;this.cards=cards;this.legends=legends;this.rng=rng;this.mode=mode;this.deck=[];this.sideboard=[];this.battlefields=[];this.battlefieldPlan=battlefieldPlan(cards,rng);this.runes=null;this.chosen=null;this.legend=null;this.pool=[];this.profiles=new Map();this.history={lowSeen:{},highPicked:{},recent:[],seenTriples:[],recentRejected:[]};
+    this.skipped=[];this.retiredFields=[];this.luck=Number.isInteger(luck)&&luck>=0&&luck<=10?luck:5;this.cards=cards;this.legends=legends;this.rng=rng;this.mode=mode;this.copyLimit=copyLimit===true;this.deck=[];this.sideboard=[];this.battlefields=[];this.battlefieldPlan=battlefieldPlan(cards,rng);this.runes=null;this.chosen=null;this.legend=null;this.pool=[];this.profiles=new Map();this.history={lowSeen:{},highPicked:{},recent:[],seenTriples:[],recentRejected:[]};
     this.choices=weightedSample(legends,3,legendWeight,rng);
   }
+  get hasCopyLimit(){return this.mode==='standard'||this.copyLimit}
   get sideSize(){return MODES[this.mode].sideSize}
   get complete(){return this.deck.length===40&&this.sideboard.length===this.sideSize&&this.battlefields.length===3&&!!this.chosen}
   get battlefieldDue(){return !!this.legend&&this.battlefields.length<Math.min(3,Math.floor(this.deck.length/10))}
@@ -220,7 +221,7 @@ class Draft{
   get candidates(){return [...new Map(this.deck.filter(c=>matches(c,this.legend)).map(c=>[c.id,c])).values()]}
   capped(deck=this.deck,side=this.sideboard){
     const counts=new Map(),blocked=new Set();
-    if(this.mode==='standard')for(const c of [...deck,...side]){
+    if(this.hasCopyLimit)for(const c of [...deck,...side]){
       counts.set(c.name,(counts.get(c.name)||0)+1);
       if(counts.get(c.name)>=3)blocked.add(c.name);
     }
@@ -233,7 +234,7 @@ class Draft{
   }
   canSide(c){
     if(this.sideboard.length>=this.sideSize)return false;
-    if(this.mode!=='standard'||this.chosen||!matches(c,this.legend))return true;
+    if(!this.hasCopyLimit||this.chosen||!matches(c,this.legend))return true;
     const blocked=this.capped(this.deck,[...this.sideboard,c]);
     return this.pool.some(x=>matches(x,this.legend)&&!blocked.has(x.name));
   }
@@ -316,10 +317,10 @@ class Draft{
     this.choices=this.complete?[]:this.validOffer(next)?next:this.nextOffer();
     return true;
   }
-  snapshot(){return {skipped:this.skipped.slice(),retiredFields:this.retiredFields.slice(),algorithmVersion:VERSION,luck:this.luck,mode:this.mode,legend:this.legend?.id||null,deck:this.deck.map(c=>c.id),sideboard:this.sideboard.map(c=>c.id),chosen:this.chosen,battlefields:this.battlefields.map(c=>c.id),battlefieldPlan:this.battlefieldPlan,runes:this.runes,history:this.history,choices:this.choices.map(c=>c.id)}}
+  snapshot(){return {skipped:this.skipped.slice(),retiredFields:this.retiredFields.slice(),algorithmVersion:VERSION,luck:this.luck,mode:this.mode,copyLimit:this.copyLimit,legend:this.legend?.id||null,deck:this.deck.map(c=>c.id),sideboard:this.sideboard.map(c=>c.id),chosen:this.chosen,battlefields:this.battlefields.map(c=>c.id),battlefieldPlan:this.battlefieldPlan,runes:this.runes,history:this.history,choices:this.choices.map(c=>c.id)}}
   static restore(cards,legends,data,rng=Math.random){
     if(!data||!Array.isArray(data.choices)||!Array.isArray(data.deck))return null;
-    const mode=data.mode||'wild',d=new Draft(cards,legends,rng,mode,data.luck),map=new Map(cards.map(c=>[c.id,c]));
+    const mode=data.mode||'wild',d=new Draft(cards,legends,rng,mode,data.luck,data.copyLimit===true),map=new Map(cards.map(c=>[c.id,c]));
     const resolve=(ids,max,check=()=>true)=>{if(!Array.isArray(ids)||ids.length>max)throw Error('Invalid save');const list=ids.map(id=>map.get(id));if(list.some(c=>!c||!check(c)))throw Error('Invalid saved card');return list};
     d.legend=data.legend?legends.find(c=>c.id===data.legend):null;if(data.legend&&!d.legend)return null;
     d.pool=eligible(cards,d.legend,mode);d.deck=resolve(data.deck,40,ordinary);d.sideboard=resolve(data.sideboard||[],d.sideSize,ordinary);

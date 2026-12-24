@@ -9,14 +9,14 @@ const make=()=>create(env,CATALOG,s=>state=s);
 (async()=>{
  let a=make();await a.start(null);
  await new Promise(resolve=>setImmediate(resolve));
- assert.equal(state.count,1071);assert.equal(calls.length,1071);assert.equal(calls[0],CATALOG.find(c=>c.type==='Legend').image);
+ assert.equal(state.count,CATALOG.length);assert.equal(calls.length,CATALOG.length);assert.equal(calls[0],CATALOG.find(c=>c.type==='Legend').image);
  calls=[];offline=true;a=make();await a.start(null);
  for(const c of CATALOG)assert(await a.load(c.image));
- assert.equal(calls.length,0);assert.equal(state.count,1071);
+ assert.equal(calls.length,0);assert.equal(state.count,CATALOG.length);
  await a.clear();assert.equal(state.count,0);assert.equal(tables.files.size,0);
  assert.equal(await a.load(CATALOG[0].image),null);
  offline=false;quota=true;assert(await a.load(CATALOG[1].image));assert(state.status.includes('full'));
  quota=false;await a.clear();calls=[];
  const u=CATALOG[8].image;await Promise.all([a.load(u),a.load(u)]);assert.equal(calls.length,1);
- console.log('Mock storage and network passed: 1,071 first loads, zero repeat downloads, clear, failure, quota, duplicate requests');
+ console.log('Mock storage and network passed: all catalog first loads, zero repeat downloads, clear, failure, quota, duplicate requests');
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -53,7 +53,11 @@
     "rad-149-167": "assets/voices/rad-149-167.wav",
     "rad-151-167": "assets/voices/rad-151-167.wav",
     "rad-153-167": "assets/voices/rad-153-167.wav",
-    "rad-155-167": "assets/voices/rad-155-167.wav"
+    "rad-155-167": "assets/voices/rad-155-167.wav",
+    "ogs-017-024": "assets/voices/Annie_Select.ogg",
+    "ogs-019-024": "assets/voices/Master_Yi_Select.ogg",
+    "ogs-021-024": "assets/voices/Lux_Select.ogg",
+    "ogs-023-024": "assets/voices/Garen_Select.ogg"
   },
   "signatures": {
     "ogn-247-298": [
@@ -146,7 +150,8 @@
       "unl-190-219"
     ],
     "unl-191-219": [
-      "unl-192-219"
+      "unl-192-219",
+      "ogs-020-024"
     ],
     "unl-193-219": [
       "unl-194-219"
@@ -219,6 +224,19 @@
     ],
     "rad-155-167": [
       "rad-156-167"
+    ],
+    "ogs-017-024": [
+      "ogs-018-024"
+    ],
+    "ogs-019-024": [
+      "ogs-020-024",
+      "unl-192-219"
+    ],
+    "ogs-021-024": [
+      "ogs-022-024"
+    ],
+    "ogs-023-024": [
+      "ogs-024-024"
     ]
   }
 }

@@ -1,4 +1,41 @@
-RIFTBOUND ARENA ALPHA 1.7 — private local build
+RIFTBOUND ARENA ALPHA 1.15 — private local build
+
+ALPHA 1.9
+Card Strength guide: 36 examples, category highlights and full card previews.
+Updated MindGames logo and title. Draft algorithm and ratings unchanged.
+
+ALPHA 1.9
+Compact Card Strength layout with revised examples and combo guidance.
+Balanced Deck: select one of three Legends to fill a 40-card example.
+Draft engine and card ratings unchanged.
+
+ALPHA 1.10
+Balanced Deck: Proving Grounds Master Yi, Perfect Execution in Draven,
+full-frame Legend selector art, Flex labels and constructed deck guidance.
+
+ALPHA 1.11
+Legend Synergy and Chosen Champion considerations: six featured cards and
+30 supporting examples with full card previews. Draft logic unchanged.
+
+ALPHA 1.12
+Complete How to Play guide, including practice offers using the same strength
+selection engine, expanded Card Strength examples and Game Modes guidance.
+Practice makes no changes to saved drafts.
+
+ALPHA 1.13
+Optional three-copy limit in Settings for new Wild and Frenzy runs.
+Standard always enforces the limit. Saved runs retain their original rule.
+
+ALPHA 1.14
+All 24 Proving Grounds cards, including four Legends and their signatures.
+Both Master Yi Legends share Highlander and Alpha Strike.
+Light-mode toggle with animated daytime scenery; short navigation fade.
+Existing long Arena entry transition is unchanged.
+
+ALPHA 1.15
+Hall of Legends: save one finished deck per Legend in browser storage.
+View, export and screenshot a saved Hall deck without affecting your active run.
+Light mode removed; dark theme and page transitions preserved.
 
 QUICK START
 For deployment, copy index.html and assets/ together to the publishing directory.
@@ -14,7 +51,7 @@ Card artwork uses gallery image URLs and needs internet access.
 Existing music, video, voice clips, visuals and controls are retained.
 
 ARTWORK
-The original 1,071 full-resolution images download automatically in small batches.
+The original 1,095 full-resolution images download automatically in small batches.
 Settings shows the number saved in IndexedDB and their compressed file size.
 Pause stops new background work. Active requests can finish and images you
 open are still loaded. Clear Artwork Cache removes managed files and pauses
